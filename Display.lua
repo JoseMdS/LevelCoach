@@ -14,6 +14,9 @@ local defaults = {
     mode = "auto",
     alwaysShow = false,
     spec = "auto",
+    showPreview = true,
+    showReminders = true,
+    showXP = true,
 }
 local db
 
@@ -136,6 +139,13 @@ kick:SetPoint("RIGHT", main, "LEFT", -6, 0)
 kick:SetBackdropBorderColor(1, 0.1, 0.1, 1)
 kick:Hide()
 
+-- "Then": what comes after the main suggestion, smaller and to the right.
+local after = MakeIcon(frame, SMALL_SIZE)
+after:SetPoint("LEFT", main, "RIGHT", 6, 0)
+after:SetBackdropBorderColor(0.5, 0.5, 0.5, 1)
+after:SetAlpha(0.85)
+after:Hide()
+
 local cdIcons = {}
 for i = 1, MAX_CDS do
     local ic = MakeIcon(frame, SMALL_SIZE)
@@ -149,7 +159,7 @@ resText:SetPoint("TOP", main, "BOTTOM", 0, -2)
 
 
 local moveHint = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-moveHint:SetPoint("BOTTOM", main, "TOP", 0, 22)
+moveHint:SetPoint("BOTTOM", main, "TOP", 0, 56) -- above the reminder icons
 
 -- Swing timer bars above the icon: main hand (thick) and off hand (thin, only when dual wielding).
 local function MakeBar(height, r, g, b)
@@ -234,6 +244,14 @@ local function Refresh()
     frame:SetAlpha(1)
 
     local spell = ns.Suggest(spec)
+    local nextUp = spell and db.showPreview and ns.NextAfter(spec, spell)
+    if nextUp then
+        SetIcon(after, nextUp)
+        after.cd:Clear()
+        after:Show()
+    else
+        after:Hide()
+    end
     if spell then
         SetIcon(main, spell)
         main.tex:SetDesaturated(false)
@@ -334,6 +352,11 @@ events:SetScript("OnEvent", function(self, event, arg1)
         frame:ClearAllPoints()
         frame:SetPoint(unpack(db.point))
         frame:SetScale(db.scale)
+        ns.ApplySettings = function()
+            frame:SetScale(db.scale)
+            if ns.UpdateReminders then ns.UpdateReminders() end
+            Evaluate()
+        end
         for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_UP", "SPELLS_CHANGED", "LEARNED_SPELL_IN_TAB",
                              "CHARACTER_POINTS_CHANGED", "PLAYER_TALENT_UPDATE", "ACTIVE_TALENT_GROUP_CHANGED",
                              "UPDATE_SHAPESHIFT_FORM", "UPDATE_SHAPESHIFT_FORMS", "ACTIONBAR_SLOT_CHANGED",
@@ -437,6 +460,21 @@ SlashCmdList.LEVELCOACH = function(msg)
     elseif cmd == "swing" then
         db.showSwing = not db.showSwing; Print("swing timer " .. (db.showSwing and "on" or "off"))
         if not ns.swingAvailable then Print("the swing timer is unavailable on this client (it blocks the combat log)") end
+    elseif cmd == "preview" or cmd == "then" then
+        db.showPreview = not db.showPreview; Print("next-ability preview " .. (db.showPreview and "on" or "off"))
+    elseif cmd == "reminders" or cmd == "buffs" then
+        db.showReminders = not db.showReminders
+        Print("buff, poison and pet reminders " .. (db.showReminders and "on" or "off"))
+        if ns.UpdateReminders then ns.UpdateReminders() end
+    elseif cmd == "xp" then
+        if arg == "reset" then
+            if ns.ResetXPSession then ns.ResetXPSession() end
+            Print("XP per hour restarted from now.")
+        else
+            db.showXP = not db.showXP; Print("leveling stats " .. (db.showXP and "on" or "off"))
+        end
+    elseif cmd == "config" or cmd == "options" or cmd == "settings" then
+        if ns.OpenOptions then ns.OpenOptions() else Print("the settings window isn't available on this client.") end
     elseif cmd == "keys" then
         db.showKeybinds = not db.showKeybinds; Print("keybinds " .. (db.showKeybinds and "on" or "off"))
     elseif cmd == "always" then
@@ -483,8 +521,9 @@ SlashCmdList.LEVELCOACH = function(msg)
         Print("active spec: " .. (ns.current and ns.current.name or "none (this spec isn't supported)")
             .. "  (spec setting: " .. db.spec .. ", rotation: " .. (ns.Endgame() and "endgame" or "leveling")
             .. ", /lc mode " .. db.mode .. ")")
-        Print("/lc lock | unlock | scale 0.5-3 | cds | keys | swing | twist | mode | always | debug | reset")
-        Print("/lc spells (what it found) | talents | shred | spec auto|fury|protwarrior|assassination|outlaw|elemental|enhancement|"
+        Print("/lc config (settings window) | lock | unlock | scale 0.5-3 | cds | keys | preview | reminders | xp [reset]")
+        Print("/lc swing | twist | mode | always | debug | reset")
+        Print("/lc spells (what it found) | talents | shred | spec auto|arms|fury|protwarrior|assassination|outlaw|elemental|enhancement|"
             .. "retribution|protpaladin|cat|bear|arcane|fire|frost|affliction|demonology|destruction|bm|mm|survival|shadow")
     end
     Evaluate()

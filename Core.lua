@@ -569,7 +569,9 @@ function ns.CooldownRemaining(name)
 end
 
 -- Ready = known, usable now (resource, stance, form, reactive conditions), off cooldown after the GCD.
+-- ns.excluded: spells to treat as not ready, so the rotation can be asked "and after that?"
 function ns.Ready(name)
+    if ns.excluded and ns.excluded[name] then return false end
     local id = ns.ID(name)
     if not id then return false end
     if not Usable(id, name) then return false end
@@ -639,6 +641,14 @@ function ns.Buff(name)
     return nil
 end
 function ns.HasBuff(name) return ns.Buff(name) ~= nil end
+-- Seconds left on a player buff (999 = no duration), 0 when missing, nil when the game hides auras
+function ns.BuffLeft(name)
+    local found, _, expiration = FindAura("player", name, "HELPFUL")
+    if found == nil then return nil end
+    if not found then return 0 end
+    if not expiration or expiration == 0 then return 999 end
+    return math.max(0, expiration - GetTime())
+end
 function ns.HasAnyBuff(list)
     for _, name in ipairs(list) do
         if ns.Buff(name) then return true end
@@ -973,6 +983,15 @@ function ns.Preview(spec)
     local ok, spell = pcall(spec.next)
     ns.preview = false
     if ok and spell and not ns.IsSecret(spell) then return spell end
+end
+
+-- What comes after the suggestion: run the rotation again as if that spell weren't ready.
+function ns.NextAfter(spec, spell)
+    if type(spell) ~= "string" then return nil end
+    ns.excluded = { [spell] = true }
+    local ok, after = pcall(spec.next)
+    ns.excluded = nil
+    if ok and type(after) == "string" and not ns.IsSecret(after) and after ~= spell then return after end
 end
 
 function ns.Suggest(spec)

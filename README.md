@@ -1,19 +1,28 @@
 # LevelCoach for WoW Forever: leveling rotation helper
 
-LevelCoach shows one big glowing icon for the ability to press next, with its keybind. A red icon appears
-when your target's cast can be interrupted, and a row of gold-bordered icons shows your cooldowns when they're ready.
+LevelCoach shows one big glowing icon for the ability to press next, with its keybind, and a smaller icon to its
+right for what comes after that. A red icon appears when your target's cast can be interrupted, and a row of
+gold-bordered icons shows your cooldowns when they're ready.
 
-**Supported specs:** Fury and Protection Warrior, Assassination and Combat (Outlaw) Rogue, Elemental and Enhancement Shaman,
+Out of combat, blue-bordered icons above it remind you of anything missing: your self-buffs (Lightning Shield,
+auras and blessings, Mark of the Wild, Arcane Intellect, armor spells, Inner Fire, aspects and so on), poison on
+a Rogue's weapons, a Shaman's weapon imbue, or your pet. Hover one to see what it means. A line of text under the
+icon shows your leveling pace: progress, XP per hour this session, time to level, about how many kills to level,
+and rested XP. It hides at level 60.
+
+All settings are in **Esc > Options > AddOns > LevelCoach** (or `/lc config`).
+
+**Supported specs:** Arms, Fury and Protection Warrior, Assassination and Combat (Outlaw) Rogue, Elemental and Enhancement Shaman,
 Retribution and Protection Paladin, Feral (cat) and Bear Druid, Arcane, Fire and Frost Mage, Affliction,
 Demonology and Destruction Warlock, Beast Mastery, Marksmanship and Survival Hunter, and Shadow Priest.
-On any other class or spec (healers, Arms, Subtlety, Balance), LevelCoach stays hidden and does nothing.
+On any other class or spec (healers, Subtlety, Balance), LevelCoach stays hidden and does nothing.
 Only your own class's rotations are loaded; on an unsupported class the addon switches itself off completely.
 
 **How it picks your spec:** it uses the talent tree with the most points and follows dual spec.
 Druids get the bear rotation in Bear Form and the cat rotation otherwise. Before you have talent points it
 uses Fury, Assassination, Enhancement, Retribution, Frost, Affliction, Beast Mastery or Shadow.
 A Druid uses cat (or caster/bear before Cat Form).
-If detection ever picks wrong, force it with `/lc spec fury` (or `protwarrior`, `assassination`, `outlaw`,
+If detection ever picks wrong, force it with `/lc spec fury` (or `arms`, `protwarrior`, `assassination`, `outlaw`,
 `elemental`, `enhancement`, `retribution`, `protpaladin`, `cat`, `bear`, `arcane`, `fire`, `frost`,
 `affliction`, `demo`, `destro`, `bm`, `mm`, `survival`, `shadow`), and switch back with `/lc spec auto`.
 
@@ -32,6 +41,7 @@ spells you've learned.
 4. Turn on enemy nameplates (default key `V`) so it can count nearby enemies for AoE suggestions.
 
 ## Commands
+- `/lc config` opens the settings window
 - `/lc lock` / `/lc unlock` lock or unlock the icon's position
 - `/lc scale 1.2` changes the size
 - `/lc cds` turns the cooldown row on or off
@@ -39,6 +49,9 @@ spells you've learned.
 - `/lc mode auto|leveling|endgame` sets the rotation. Auto switches to the endgame rotation at level 60, which skips leveling shortcuts like finishing dying mobs early or skipping dots on mobs about to die.
 - `/lc debug` shows which combat data the game hides from addons and the last error
 - `/lc twist` (off by default) turns on seal twisting for Ret (needs Seal of Command, Seal of Righteousness and a weapon of 3.2 speed or slower) and totem twisting for Enhancement (Windfury and Grace of Air Totem). Both cost a lot of mana and pay off mostly in groups. Seal twisting needs the swing timer, so on Forever only totem twisting works.
+- `/lc preview` turns the "what comes next" icon on or off
+- `/lc reminders` turns the buff, poison, imbue and pet reminders on or off
+- `/lc xp` turns the leveling stats on or off; `/lc xp reset` restarts XP per hour from now
 - `/lc keys` turns the keybind text on or off
 - `/lc always` shows it even out of combat
 - `/lc reset` puts the icon back in the default position
@@ -69,9 +82,12 @@ spells you've learned.
   not found. Tell me the in-game name and I'll update it.
 - Interface number 16001 comes from an addon author's report and Blizzard hasn't confirmed it. If the game
   flags the addon as out of date, it still works with "Load out of date AddOns" ticked.
-- Classic poisons are items, not spells, so the Rogue rotation doesn't remind you to apply them.
+- Classic poisons are items, not spells, so the Rogue rotation never suggests them. Instead, from level 20 a
+  reminder icon shows out of combat when a weapon has no poison or under 5 minutes left on it.
+- Arms follows the Forever guides: Rend, Overpower, Mortal Strike, Sweeping Strikes and Whirlwind on packs,
+  Heroic Strike or Cleave above 60 rage. Slam is suggested only when it has no cast time, or with the swing timer.
 - Adding a spec: create `Specs/<Class><Spec>.lua` that calls `ns.RegisterSpec{...}` (copy an existing one)
-  and list it in `LevelCoach.toc` before `Display.lua`.
+  and list it in all three `.toc` files before `Display.lua`.
 
 ## Dokumentation
 
